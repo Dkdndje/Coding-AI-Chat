@@ -1,8 +1,8 @@
 import os
 from contextlib import asynccontextmanager
-from typing import List, Literal
 import torch
 from fastapi import FastAPI, HTTPException, Header
+from fastapi.middleware.cors import CORSMiddleware
 from transformers import AutoModelForCausalLM, AutoTokenizer
 from peft import PeftModel
 
@@ -29,6 +29,13 @@ async def lifespan(app: FastAPI):
     tokenizer = None
 
 app = FastAPI(title="Coding AI inference API", version="1.0.0", lifespan=lifespan)
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["https://dkdndje.github.io"],
+    allow_credentials=False,
+    allow_methods=["GET", "POST"],
+    allow_headers=["Authorization", "Content-Type"],
+)
 
 @app.get("/health")
 def health():
