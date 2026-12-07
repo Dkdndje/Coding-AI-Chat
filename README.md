@@ -1,55 +1,44 @@
 # Coding AI Chat
 
-A browser-based chat UI for the fine-tuned **Qwen2.5-Coder-0.5B-Instruct** model.
+Browser chat for the fine-tuned **Qwen2.5-Coder-0.5B-Instruct** model.
 
 ## Architecture
 
-- **Frontend:** static HTML/CSS/JavaScript in `public/`, deployable on GitHub Pages.
-- **Inference API:** FastAPI + Transformers + PEFT, deployable as a Docker Space on Hugging Face.
-- **Model:** base model `Qwen/Qwen2.5-Coder-0.5B-Instruct` plus the LoRA adapter produced by the independent training workflow.
+- Frontend: static HTML/CSS/JavaScript in `public/`, deployed with GitHub Pages.
+- Inference API: FastAPI + Transformers + PEFT in `backend/`, deployed as a Docker Space on Hugging Face.
+- Model: Qwen2.5-Coder-0.5B-Instruct plus the LoRA adapter from the independent training workflow.
 
-GitHub Pages only serves static files; it does not run Python or host model inference. The API therefore runs separately.
+GitHub Pages only serves static files; it cannot run Python or host model inference. The model runs separately.
 
-## 1. Publish the frontend
+## Frontend
 
-The GitHub Actions workflow in `.github/workflows/pages.yml` publishes `public/` to GitHub Pages when changes are pushed to `main`.
+GitHub Actions publishes `public/` to GitHub Pages on pushes to `main`.
 
-After the first successful Pages deployment, the site URL will be:
+Website: https://dkdndje.github.io/Coding-AI-Chat/
 
-`https://Dkdndje.github.io/Coding-AI-Chat/`
+## Deploy the model API
 
-## 2. Deploy the inference API
+1. Create a Hugging Face model repository and upload the LoRA adapter files produced by [training run #9](https://github.com/Dkdndje/Coding-AI-1B-Independent/actions/runs/47831132730).
+2. Create a Hugging Face Space with the **Docker** SDK.
+3. Upload the contents of `backend/` to the Space root.
+4. Add these Space variables/secrets:
+   - `ADAPTER_REPO`: model repository ID containing the trained adapter.
+   - `API_ACCESS_KEY`: a long random key you choose (recommended).
+   - `BASE_MODEL`: optional; defaults to `Qwen/Qwen2.5-Coder-0.5B-Instruct`.
+5. Wait for the Space to finish loading the model.
 
-Create a Hugging Face Space using the Docker SDK and upload this repository's `Dockerfile`, `app.py`, and `requirements.txt`. Add this Space secret:
+The Space's Docker configuration is in `backend/README.md`. The app loads the base model and applies the fine-tuned LoRA adapter.
 
-- `ADAPTER_REPO`: the Hugging Face model repository containing the trained LoRA adapter.
+## Connect the site
 
-Optional variables:
+Open the website, select **Ayarlar ve bağlantı**, and enter:
+- API URL: `https://your-space-name.hf.space`
+- API key: the same value configured as `API_ACCESS_KEY`.
 
-- `BASE_MODEL`: defaults to `Qwen/Qwen2.5-Coder-0.5B-Instruct`
-- `MAX_INPUT_TOKENS`: defaults to `4096`
+The key is stored only in your browser's local storage; never commit it to Git or place it in frontend source code.
 
-The adapter must be uploaded to a Hugging Face model repository first. Do not put access tokens in frontend JavaScript or commit them to Git.
+API endpoints: `GET /health`, `POST /api/chat`.
 
-## 3. Connect the website
+## Evaluation note
 
-Open the GitHub Pages site, choose **Ayarlar ve bağlantı**, and enter the Space URL, for example `https://your-space-name.hf.space`. Save and test the connection.
-
-The API exposes:
-
-- `GET /health`
-- `POST /api/chat`
-
-## Current model evaluation
-
-The training workflow completed 500 LoRA steps. Its automated 10-question smoke exam reported 10/10. This is a small keyword-based smoke test, not a broad benchmark or proof of production-level coding accuracy. See the [training run](https://github.com/Dkdndje/Coding-AI-1B-Independent/actions/runs/47831132730).
-
-## Local API development
-
-```bash
-pip install -r requirements.txt
-export ADAPTER_REPO="your-huggingface-username/your-adapter-repo"
-uvicorn app:app --host 0.0.0.0 --port 7860
-```
-
-The model is loaded into CPU memory by default. Inference speed depends on the Space hardware and queue load.
+Run #9 completed 500 LoRA steps, with train loss 0.607 and validation loss 0.611. Its 10-question automated smoke exam scored 10/10. That is a small keyword-based smoke test, not a broad benchmark or proof of production-level coding accuracy.
