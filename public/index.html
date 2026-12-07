@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#090d18">
+  <meta name="description" content="Fine-tuned Qwen Coder AI assistant">
+  <title>Coding AI — Developer Chat</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./style.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/dompurify@3.2.6/dist/purify.min.js"></script>
+  <script defer src="./app.js"></script>
+</head>
+<body>
+  <div class="shell">
+    <aside class="sidebar">
+      <a class="brand" href="./"><span class="brand-mark">C</span><span>coding<span class="brand-light">.ai</span></span></a>
+      <button id="newChat" class="new-chat"><span>＋</span> Yeni sohbet</button>
+      <div class="side-label">ÇALIŞMA ALANI</div>
+      <div class="side-item active"><span>⌘</span> AI Sohbet</div>
+      <div class="side-item muted"><span>◫</span> Kod yardımcısı</div>
+      <div class="sidebar-bottom">
+        <div class="model-card"><span class="status-dot"></span><div><b>Qwen Coder 0.5B</b><small>Fine-tuned model</small></div></div>
+        <button id="settingsOpen" class="settings-button">⚙ Ayarlar ve bağlantı</button>
+        <div class="tiny-note">Bağımsız geliştirici projesi</div>
+      </div>
+    </aside>
+    <main class="main">
+      <header class="topbar"><div class="mobile-brand">coding<span>.ai</span></div><div class="top-status"><span class="status-dot" id="statusDot"></span><span id="statusText">Sunucu yapılandırılmadı</span></div><button id="topSettings" class="icon-button" aria-label="Ayarlar">⚙</button></header>
+      <section class="workspace">
+        <div id="welcome" class="welcome">
+          <div class="eyebrow"><span class="spark">✳</span> YOUR CODING PARTNER</div>
+          <h1>Fikrini koda<br><span>dönüştür.</span></h1>
+          <p>Hata ayıkla, kod üret, mimari tasarla veya zor bir konuyu adım adım öğren.</p>
+          <div class="suggestions">
+            <button class="suggestion" data-prompt="Python ile klasördeki tüm .txt dosyalarını bulan ve içeriklerini birleştiren bir script yaz."><b>⌘</b><span><strong>Python scripti yaz</strong><small>Dosya otomasyonu için örnek</small></span><i>↗</i></button>
+            <button class="suggestion" data-prompt="Bu JavaScript kodunu açıkla ve olası hatalarını bul:"><b>⌁</b><span><strong>Kodu açıkla ve düzelt</strong><small>Hata ayıklama desteği</small></span><i>↗</i></button>
+            <button class="suggestion" data-prompt="Mobil uyumlu, modern bir HTML/CSS/JavaScript dashboard oluştur."><b>▦</b><span><strong>Web arayüzü oluştur</strong><small>HTML, CSS ve JavaScript</small></span><i>↗</i></button>
+            <button class="suggestion" data-prompt="Bir oyunun temel sistemleri için temiz ve modüler bir mimari öner:"><b>◇</b><span><strong>Oyun sistemi tasarla</strong><small>Modüler kod mimarisi</small></span><i>↗</i></button>
+          </div>
+        </div>
+        <div id="messages" class="messages" aria-live="polite"></div>
+      </section>
+      <footer class="composer-wrap">
+        <form id="chatForm" class="composer">
+          <textarea id="prompt" rows="1" placeholder="Coding AI'ya bir şey sor..." autocomplete="off"></textarea>
+          <div class="composer-bottom"><span>Enter gönderir · Shift + Enter yeni satır</span><button id="sendButton" type="submit" aria-label="Gönder">↑</button></div>
+        </form>
+        <div class="disclaimer">Coding AI hata yapabilir. Önemli kodları çalıştırmadan önce kontrol et.</div>
+      </footer>
+    </main>
+  </div>
+  <div id="settingsModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+    <div class="modal-card">
+      <button id="settingsClose" class="modal-close" aria-label="Kapat">×</button>
+      <div class="eyebrow">BAĞLANTI</div><h2 id="settingsTitle">Model sunucusu</h2>
+      <p>Hugging Face Space API adresini buraya gir. Sunucu bağlandığında sohbet aktif olur.</p>
+      <label for="apiUrl">API adresi</label><input id="apiUrl" type="url" placeholder="https://kullanici-space.hf.space">
+      <div class="modal-actions"><button id="testConnection" class="secondary-button">Bağlantıyı test et</button><button id="saveSettings" class="primary-button">Kaydet</button></div>
+      <div id="connectionMessage" class="connection-message">Henüz bir model sunucusu bağlanmadı.</div>
+    </div>
+  </div>
+</body>
+</html>
